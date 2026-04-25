@@ -137,7 +137,7 @@ api.summonDragon(player);
 
 // Custom timed config
 api.summonDragon(player, DragonConfig.builder()
-        .durationTicks(6000)        // 5 minutes
+        .durationTicks(6000) // 5 minutes
         .maxHealth(1000)
         .baseSpeed(1.1)
         .fireballEnabled(false)
@@ -145,10 +145,10 @@ api.summonDragon(player, DragonConfig.builder()
         .build());
 
 // Permanent dragon — never times out
-        api.summonDragon(player, DragonConfig.permanent());
+api.summonDragon(player, DragonConfig.permanent());
 
 // Permanent with custom stats
-        api.summonDragon(player, DragonConfig.builder()
+api.summonDragon(player, DragonConfig.builder()
         .maxHealth(2000)
         .baseSpeed(1.2)
         .permanent(true)
@@ -179,7 +179,7 @@ Optional<EnderDragon> mount = api.getDragon(player);
 Optional<UUID> owner = api.getOwner(someDragonEntity);
 Set<UUID> allOwners = api.getActiveOwners();
 
-long ticksLeft = api.getRemainingTicks(player);      // -1 = no dragon, Long.MAX_VALUE = permanent
+long ticksLeft = api.getRemainingTicks(player); // -1 = no dragon, Long.MAX_VALUE = permanent
 long summonCD = api.getSummonCooldownTicks(player); // 0 = ready
 ```
 
@@ -240,8 +240,8 @@ public void onDismiss(DragonDismissEvent event) {
 ### Factory shorthands
 
 ```java
-DragonConfig.defaults()   // timed, all defaults
-DragonConfig.permanent()  // permanent, all other defaults
+DragonConfig.defaults() // timed, all defaults
+DragonConfig.permanent() // permanent, all other defaults
 ```
 
 ---
