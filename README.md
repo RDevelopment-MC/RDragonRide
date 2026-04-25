@@ -99,10 +99,10 @@ dependencies {
 </repository>
 
 <dependency>
-<groupId>net.rdevelopment</groupId>
-<artifactId>rdragonride</artifactId>
-<version>1.0</version>
-<scope>provided</scope>
+    <groupId>net.rdevelopment</groupId>
+    <artifactId>rdragonride</artifactId>
+    <version>1.0</version>
+    <scope>provided</scope>
 </dependency>
 ```
 
@@ -192,9 +192,9 @@ long summonCD = api.getSummonCooldownTicks(player); // 0 = ready
 ```java
 boolean fired = api.fireFireball(player);
 if (!fired) {
-long cd = api.getFireballCooldownTicks(player);
+    long cd = api.getFireballCooldownTicks(player);
     player.sendMessage("Cooldown: " + (cd / 20) + "s");
-        }
+}
 ```
 
 > Only works if `DragonConfig#isFireballEnabled()` is `true` for that player's dragon.
