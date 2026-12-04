@@ -9,6 +9,8 @@
 
 *Fully controllable Ender Dragon mount with a clean public API. No NMS, one jar for Paper 1.21.4 and newer.*
 
+**[Documentation / Wiki](https://rdevelopment.roland882.dev/wiki/rdragonride.php)**
+
 </div>
 
 ---
