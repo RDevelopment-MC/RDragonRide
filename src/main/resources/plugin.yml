@@ -3,10 +3,7 @@ version: '${version}'
 
 main: net.rdevelopment.rdragonride.RDragonRide
 description: Rideable Ender Dragons
-api-version: '1.21'
+api-version: '1.21.4'
 load: POSTWORLD
-depend:
-  - ProtocolLib
-
 authors: [Roland882]
 website: https://rdevelopment.roland882.dev

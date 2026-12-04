@@ -9,29 +9,35 @@ repositories {
     maven {
         url = "https://repo.papermc.io/repository/maven-public/"
     }
-    maven {
-        url = "https://repo.dmulloy2.net/repository/public/"
-    }
 }
 
 dependencies {
-    compileOnly 'io.papermc.paper:paper-api:26.1.2.build.+'
-    compileOnly 'com.comphenix.protocol:ProtocolLib:5.3.0'
+    compileOnly 'io.papermc.paper:paper-api:1.21.4-R0.1-SNAPSHOT'
 }
 
 java {
     toolchain.languageVersion = JavaLanguageVersion.of(25)
 }
 
+tasks.withType(JavaCompile).configureEach {
+    options.release = 21
+    options.compilerArgs.add('-Xlint:all')
+}
+
 tasks {
+    processResources {
+        def props = [version: project.version]
+        inputs.properties(props)
+        filesMatching('plugin.yml') {
+            expand(props)
+        }
+    }
+
     build {
         dependsOn(shadowJar)
     }
 
     runServer {
-        // Configure the Minecraft version for our task.
-        // This is the only required configuration besides applying the plugin.
-        // Your plugin's jar (or shadowJar if present) will be used automatically.
         minecraftVersion("26.1.2")
         jvmArgs("-Xms2G", "-Xmx2G", "-Dcom.mojang.eula.agree=true")
     }

@@ -1,49 +1,53 @@
 <div align="center">
 
-# 🐉 RDragonRide
+# RDragonRide
 
 **Ride the Ender Dragon. No NMS. No compromises.**
 
 [![Paper](https://img.shields.io/badge/Paper-1.21.4+-orange?style=for-the-badge)](https://papermc.io)
-[![ProtocolLib](https://img.shields.io/badge/ProtocolLib-5.3.0+-blue?style=for-the-badge)](https://github.com/dmulloy2/ProtocolLib)
+[![Java](https://img.shields.io/badge/Java-21+-blue?style=for-the-badge)](https://adoptium.net)
 
-*Fully controllable Ender Dragon mount with a clean public API — no NMS, movement replicated via ProtocolLib packets.*
+*Fully controllable Ender Dragon mount with a clean public API. No NMS, one jar for Paper 1.21.4 and newer.*
 
 </div>
 
 ---
 
-## 📦 Versions
+## Versions
 
-| RDragonRide |  Paper  | ProtocolLib | Java |  Status  |
-|:-----------:|:-------:|:-----------:|:----:|:--------:|
-|    `1.0`    | 1.21.4+ |   5.3.0+    | 21+  | ✅ Latest |
+| RDragonRide |  Paper  | Java |
+|:-----------:|:-------:|:----:|
+|    `1.0`    | 1.21.4+ | 21+  |
+
+> Building from source requires JDK 25. The jar itself targets Java 21.
 
 ---
 
-## ⚡ Quick start
+## Quick start
 
 RDragonRide is a **developer API** — it does not add any in-game commands or items by itself. You integrate it into your own plugin to summon and control dragons.
 
 **Server setup**
-1. Drop `RDragonRide.jar` and `ProtocolLib.jar` into `plugins/`
+1. Drop the RDragonRide jar into `plugins/`
 2. Restart the server
-   **Plugin integration**
-3. Add RDragonRide as a dependency (see [API — integration guide](#-api--integration-guide))
-4. Call `RDragonRideAPI.get().summonDragon(player)` wherever you need it
+
+**Plugin integration**
+1. Add RDragonRide as a dependency (see [API - integration guide](#api--integration-guide))
+2. Call `RDragonRideAPI.get().summonDragon(player)` wherever you need it
 
 ---
 
-## 🗂️ Project structure
+## Project structure
 
 ```
 net.rdevelopment.rdragonride
-├── RDragonRidePlugin.java            ← JavaPlugin entry point
+├── RDragonRide.java                  ← JavaPlugin entry point
 ├── DragonController.java             ← Core logic, Listener, API impl
 └── api/
     ├── RDragonRideAPI.java           ← Public interface  ← start here
     ├── RDragonRideAPIProvider.java   ← Internal singleton holder
-    ├── DragonConfig.java             ← Immutable config object + Builder
+    ├── DragonConfig.java             ← Config object
+    ├── Builder.java                  ← DragonConfig builder
     ├── DismissReason.java            ← Why a dragon was dismissed
     └── events/
         ├── DragonRideEvent.java      ← Fired when player mounts (cancellable)
@@ -52,52 +56,51 @@ net.rdevelopment.rdragonride
 
 ---
 
-## ⚙️ How movement works
+## How movement works
 
 The control loop ticks every server tick (20×/s):
 
 1. **Input snapshot** — reads the latest `PlayerInputEvent` (forward / back / left / right / jump / sneak)
 2. **Delta calculation** — computes `dx/dy/dz` from the player's yaw, pitch and the `DragonConfig` speed multipliers
-3. **Server move** — calls `dragon.teleport(newLoc)` (pure Bukkit API, zero NMS)
-4. **Client sync** — broadcasts an `ENTITY_TELEPORT` packet via **ProtocolLib** to every player in the world for smooth interpolation
+3. **Server move** — teleports the dragon with its rider through the Paper API (zero NMS); the server syncs it to clients
 
 The rider stays mounted via `dragon.addPassenger(player)`. Any accidental dismount is silently blocked with `EntityDismountEvent`.
 
 ---
 
-## 🔌 API — integration guide
+## API — integration guide
 
 ### 1. Add the dependency
 
-**Gradle (Groovy)**
-```groovy
-repositories {
-    maven { url = 'https://repo.roland882.dev/repository/maven-public/' }
-}
+RDragonRide is not published to a Maven repository. Build the jar from source, then reference it locally:
 
+```bash
+git clone https://github.com/RDevelopment-MC/RDragonRide.git
+cd RDragonRide
+gradle build
+```
+
+The output is `build/libs/RDragonRide-1.0-all.jar`. Use it as a compile-only dependency; do **not** shade it into your plugin.
+
+**Gradle (Groovy)**: copy the jar into your project's `libs/` folder
+```groovy
 dependencies {
-    implementation 'net.rdevelopment:rdragonride:1.0'
+    compileOnly files('libs/RDragonRide-1.0-all.jar')
 }
 ```
 
 **Gradle (Kotlin DSL)**
 ```kotlin
-repositories {
-    maven("https://repo.roland882.dev/repository/maven-public/")
-}
-
 dependencies {
-    implementation("net.rdevelopment:rdragonride:1.0")
+    compileOnly(files("libs/RDragonRide-1.0-all.jar"))
 }
 ```
 
-**Maven**
+**Maven**: install the jar into your local repository first
+```bash
+mvn install:install-file -Dfile=RDragonRide-1.0-all.jar -DgroupId=net.rdevelopment -DartifactId=rdragonride -Dversion=1.0 -Dpackaging=jar
+```
 ```xml
-<repository>
-    <id>roland882-repo</id>
-    <url>https://repo.roland882.dev/repository/maven-public/</url>
-</repository>
-
 <dependency>
     <groupId>net.rdevelopment</groupId>
     <artifactId>rdragonride</artifactId>
@@ -149,14 +152,15 @@ api.summonDragon(player, DragonConfig.permanent());
 
 // Permanent with custom stats
 api.summonDragon(player, DragonConfig.builder()
-        .maxHealth(2000)
+        .maxHealth(1000)
         .baseSpeed(1.2)
         .permanent(true)
         .build());
 ```
 
 > Returns `null` if the player is on cooldown or a `DragonRideEvent` listener cancelled the summon.  
-> If the player already has an active dragon it is silently dismissed first.
+> The summon cooldown is 12000 ticks (10 minutes).  
+> If the player already has an active dragon it is dismissed first, even if the new summon is then rejected.
 
 ---
 
@@ -222,12 +226,12 @@ public void onDismiss(DragonDismissEvent event) {
 
 ---
 
-## 📋 DragonConfig reference
+## DragonConfig reference
 
 | Option                  | Type      | Default | Description                                                                      |
 |-------------------------|-----------|---------|----------------------------------------------------------------------------------|
 | `durationTicks`         | `long`    | `2400`  | Ticks until auto-despawn *(20 ticks = 1 s)* — ignored when `permanent` is `true` |
-| `maxHealth`             | `double`  | `500.0` | Dragon max HP                                                                    |
+| `maxHealth`             | `double`  | `500.0` | Dragon max HP (capped by the server, 1024 by default)                                                                    |
 | `baseSpeed`             | `double`  | `0.9`   | Forward / back movement speed                                                    |
 | `strafeFactor`          | `double`  | `0.65`  | Lateral speed relative to base                                                   |
 | `verticalFactor`        | `double`  | `0.55`  | Jump / sneak vertical speed                                                      |
@@ -246,7 +250,7 @@ DragonConfig.permanent() // permanent, all other defaults
 
 ---
 
-## 🔴 DismissReason values
+## DismissReason values
 
 | Value           | When                                                      |
 |-----------------|-----------------------------------------------------------|
@@ -259,7 +263,7 @@ DragonConfig.permanent() // permanent, all other defaults
 
 ---
 
-## 🧩 Integration example
+## Integration example
 
 ```java
 public class DragonSword implements Listener {
